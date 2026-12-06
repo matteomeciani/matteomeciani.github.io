@@ -1,3 +1,7 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { Expandable } from "@/components/Expandable";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { site, type Entry, type Project } from "@/content/site";
 
 function External({ href, children }: { href: string; children: React.ReactNode }) {
@@ -11,29 +15,53 @@ function External({ href, children }: { href: string; children: React.ReactNode 
 function ProjectRow({ project }: { project: Project }) {
   return (
     <li className="row">
-      <article>
-        <header className="row-head">
-          <h3>{project.title}</h3>
-          <p className="date">
-            {project.date}
-            {project.status && <span className="status">{project.status}</span>}
-          </p>
-        </header>
-        {project.context && <p className="context">{project.context}</p>}
-        {project.description.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
-        {project.result && <p className="result">{project.result}</p>}
-        <p className="meta">
-          {project.stack.join(" · ")}
-          {project.repo && (
-            <>
-              {" · "}
-              <External href={project.repo}>Code</External>
-            </>
+      <Expandable
+        className="project"
+        summary={
+          <>
+            <span className="row-head">
+              <span className="title">{project.title}</span>
+              <span className="date">
+                {project.date}
+                {project.status && <span className="status">{project.status}</span>}
+              </span>
+            </span>
+            <span className="summary-line">
+              <span>{project.summary}</span>
+              <span className="toggle" aria-hidden="true" />
+            </span>
+          </>
+        }
+      >
+        <div className="details">
+          {project.context && <p className="context">{project.context}</p>}
+          {project.description.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          {project.metrics && (
+            <div className="metrics-block">
+              <dl className="metrics">
+                {project.metrics.map((m) => (
+                  <div key={m.label}>
+                    <dt>{m.label}</dt>
+                    <dd>{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {project.metricsNote && <p className="metrics-note">{project.metricsNote}</p>}
+            </div>
           )}
-        </p>
-      </article>
+          <p className="meta">
+            {project.stack.join(" · ")}
+            {project.repo && (
+              <>
+                {" · "}
+                <External href={project.repo}>Code on GitHub</External>
+              </>
+            )}
+          </p>
+        </div>
+      </Expandable>
     </li>
   );
 }
@@ -53,12 +81,16 @@ function EntryRow({ entry }: { entry: Entry }) {
 }
 
 export default function Home() {
-  const f = site.featured;
+  // The CV link appears only once public/cv.pdf exists at build time.
+  const hasCv = existsSync(join(process.cwd(), "public", site.cv));
 
   return (
     <div className="page">
       <header className="intro">
-        <h1>{site.name}</h1>
+        <div className="name-row">
+          <h1>{site.name}</h1>
+          <ThemeToggle />
+        </div>
         <p className="role">{site.role}</p>
         <p className="bio">{site.bio}</p>
         <ul className="links" aria-label="Contact">
@@ -72,39 +104,18 @@ export default function Home() {
               )}
             </li>
           ))}
+          {hasCv && (
+            <li>
+              <a href={`/${site.cv}`}>CV (PDF)</a>
+            </li>
+          )}
         </ul>
       </header>
 
       <main>
-        <section aria-labelledby="featured-heading" className="section">
-          <h2 id="featured-heading" className="label">
-            Featured project
-          </h2>
-          <article className="featured">
-            <header>
-              <h3>{f.title}</h3>
-              <p className="date">{f.date}</p>
-            </header>
-            {f.description.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-            <dl className="metrics">
-              {f.metrics.map((m) => (
-                <div key={m.label}>
-                  <dt>{m.label}</dt>
-                  <dd>{m.value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="meta">
-              {f.stack.join(" · ")} · <External href={f.repo}>Code on GitHub</External>
-            </p>
-          </article>
-        </section>
-
         <section aria-labelledby="work-heading" className="section">
           <h2 id="work-heading" className="label">
-            Selected work
+            Projects
           </h2>
           <ul className="rows">
             {site.projects.map((p) => (

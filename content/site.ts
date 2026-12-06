@@ -8,10 +8,12 @@ export type Project = {
   title: string;
   date: string;
   status?: "Ongoing";
+  summary: string;
   context?: string;
   stack: string[];
   description: string[];
-  result?: string;
+  metrics?: Metric[];
+  metricsNote?: string;
   repo?: string;
 };
 
@@ -27,35 +29,20 @@ export const site = {
   name: "Matteo Meciani",
   role: "MSc in Computational Science and Engineering, ETH Zürich",
   location: "Zürich",
-  bio: "I work on scientific machine learning and high-performance computing. Most of my projects are about making models and numerical code run efficiently on real hardware, from neural operators for 3D geometry to hand-tuned C++ and CUDA kernels.",
+  cv: "cv.pdf",
+  bio: "I work on scientific machine learning and high-performance computing. Most of my projects are about making models and numerical code run efficiently on real hardware, from neural operators for fluid simulation to hand-tuned C++ and CUDA kernels.",
   links: [
     { label: "mmeciani@ethz.ch", href: "mailto:mmeciani@ethz.ch" },
     { label: "GitHub", href: "https://github.com/matteomeciani" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/mmeciani/" },
   ] satisfies Link[],
 
-  featured: {
-    title: "C++ CNN Inference Optimization",
-    date: "Summer 2026",
-    stack: ["C++", "ARM NEON", "PyTorch"],
-    description: [
-      "I implemented and benchmarked nine C++ variants of CNN inference on a single Arm Neoverse V2 core, and validated the numerical correctness of each against PyTorch on 10,000 MNIST images.",
-      "The fastest variant uses ARM NEON intrinsics and register blocking.",
-    ],
-    metrics: [
-      { value: "9", label: "C++ inference variants" },
-      { value: "10,000", label: "MNIST images validated against PyTorch" },
-      { value: "13.46×", label: "reduction in CPU cycles" },
-      { value: "0.33 ms", label: "inference latency on one Neoverse V2 core" },
-    ] satisfies Metric[],
-    repo: "https://github.com/matteomeciani/cnn-hpc4wc",
-  },
-
   projects: [
     {
       title: "Fast Sparse Ternary Matrix Multiplication",
       date: "Fall 2026",
       status: "Ongoing",
+      summary: "C++ and CUDA kernels that turn {−1, 0, +1} weights in compressed neural networks into additions and subtractions.",
       stack: ["C++", "CUDA"],
       description: [
         "I'm developing sparse ternary matrix multiplication kernels for compressed neural networks. With weights restricted to {−1, 0, +1}, multiplications become additions and subtractions.",
@@ -63,34 +50,73 @@ export const site = {
       ],
     },
     {
-      title: "HALO: Hierarchical Anchored Latent Operator",
+      title: "Scientific Machine Learning Research",
       date: "Fall 2026",
       status: "Ongoing",
-      context: "Semester research, Prof. Mishra's lab, ETH Zürich. Supervised by Bogdan Raonić.",
-      stack: ["PyTorch", "Euler HPC cluster"],
+      summary: "Semester research on pretraining and transfer learning for neural operators that simulate fluid flows.",
+      context: "Prof. Mishra's lab, ETH Zürich. Supervised by Bogdan Raonić. Unpublished work, so details are kept brief.",
+      stack: ["PyTorch", "LoRA", "Slurm", "ETH Euler cluster"],
       description: [
-        "HALO is a geometry-aware neural operator for regression and diffusion on irregular 3D point clouds. I'm investigating anchor-based tokenization, hierarchical attention and continuous field decoding, and training and evaluating the models on ETH's Euler cluster.",
+        "I study how well a pretrained neural operator for fluid flows transfers to new physics and geometries. I pretrain models on 2D Navier–Stokes and Euler data and compare zero-shot use, full fine-tuning and LoRA against training from scratch across target data budgets.",
+        "For transfer from 2D to 3D, I diagnosed why zero-shot transfer fails, unified the datasets' axis conventions, and designed a pretraining augmentation that lowered the fine-tuned 3D error.",
       ],
-    },
-    {
-      title: "Fast Adaptive Histogram Equalization",
-      date: "June 2026",
-      context: "Team project, ETH Zürich.",
-      stack: ["AVX2", "Python code generation"],
-      description: [
-        "I profiled the sliding-window histogram kernels, found type-conversion and data-dependency bottlenecks, and sped up the CDF computation with four independent accumulators. I also contributed to the team's Python code generator for exact grayscale equalization.",
-      ],
-      result:
-        "Team result: the generated AVX2 kernel reached 55.03 cycles/pixel on a 4096 × 4096 image, 10.8× faster than the scalar baseline and 3.5× faster than hand-written AVX2.",
     },
     {
       title: "Apertus-8B LoRA Fine-Tuning",
       date: "Fall 2025",
-      stack: ["PyTorch", "Hugging Face", "LoRA", "CSCS Alps"],
+      summary: "LoRA fine-tuning of the Swiss AI Apertus-8B model for medical exam questions, on 12 GH200 GPUs at CSCS.",
+      context: "Team of three, Large-Scale AI Engineering, ETH Zürich.",
+      stack: ["PyTorch", "Hugging Face", "LoRA", "Slurm", "CSCS Alps"],
       description: [
-        "I fine-tuned the Swiss AI Apertus-8B language model on a medical dataset with LoRA and evaluated it on clinical benchmarks. Training ran on the CSCS Alps Clariden GPU cluster.",
+        "We fine-tuned Apertus-8B Instruct with LoRA to answer multiple-choice medical exam questions, with distributed training across 12 NVIDIA GH200 GPUs on the CSCS Alps supercomputer.",
+        "I worked on the supervised fine-tuning code, including model loading, updated the Slurm training jobs, and wrote the cluster setup guide.",
       ],
-      repo: "https://github.com/matteomeciani/apertus-finetuning",
+      metrics: [
+        { value: "8B", label: "parameter model adapted with LoRA" },
+        { value: "12", label: "NVIDIA GH200 GPUs across 3 nodes" },
+        { value: "4,500", label: "training examples" },
+        { value: "45 min", label: "for three training epochs" },
+      ],
+      metricsNote: "Team results on the CSCS Alps supercomputer.",
+      repo: "https://github.com/matteomeciani/apertus-8b-finetuning",
+    },
+    {
+      title: "Fast Adaptive Histogram Equalization",
+      date: "June 2026",
+      summary: "Code-generated AVX2 kernels for exact adaptive histogram equalization of grayscale images.",
+      context: "Team of four, Advanced Systems Lab, ETH Zürich.",
+      stack: ["C", "AVX2", "Python code generation"],
+      description: [
+        "I profiled the sliding-window histogram kernels, found type-conversion and data-dependency bottlenecks, and sped up the local rank (CDF) computation with four independent accumulators. I also refactored the team's Python code generator and added integer-operation counters and plotting scripts for the performance analysis.",
+      ],
+      metrics: [
+        { value: "55.03", label: "cycles per pixel, generated AVX2 kernel" },
+        { value: "10.8×", label: "faster than the scalar baseline" },
+        { value: "3.5×", label: "faster than hand-written AVX2" },
+        { value: "16.8×", label: "faster than baseline with NEON on Apple M3 Pro" },
+      ],
+      metricsNote:
+        "Team results. AVX2 figures: Intel Core i7-1360P, 4096 × 4096 image, radius 32. NEON: 10,000 × 10,000 image, radius 128.",
+      repo: "https://github.com/matteomeciani/ahe-codegen",
+    },
+    {
+      title: "C++ CNN Inference Optimization",
+      date: "Summer 2026",
+      summary: "Nine C++ implementations of CNN inference on a single Arm core, down to 0.33 ms per image.",
+      context: "Team of three, High Performance Computing for Weather and Climate, ETH Zürich.",
+      stack: ["C++", "ARM NEON", "PyTorch"],
+      description: [
+        "We implemented a CNN forward pass nine ways in C++, from direct convolution loops to im2col + GEMM and hand-written NEON kernels, benchmarked them on a single Arm Neoverse V2 core, and validated each against PyTorch on 10,000 MNIST images.",
+        "I trained the PyTorch model, exported its weights, built the C++ benchmark driver, optimized the convolution loops and implemented the NEON kernel.",
+      ],
+      metrics: [
+        { value: "9", label: "C++ inference variants" },
+        { value: "10,000", label: "MNIST images validated against PyTorch" },
+        { value: "13.46×", label: "reduction in CPU cycles" },
+        { value: "0.33 ms", label: "inference latency on one Neoverse V2 core" },
+      ],
+      metricsNote: "Team results at batch size 1 on one NVIDIA Grace (Arm Neoverse V2) core.",
+      repo: "https://github.com/matteomeciani/cnn-cpp-vs-pytorch",
     },
   ] satisfies Project[],
 
@@ -116,6 +142,13 @@ export const site = {
       org: "Politecnico di Milano",
       date: "2022 – 2025",
       detail: "110/110 with honours. Erasmus exchange at Universidad Politécnica de Madrid.",
+    },
+    {
+      title: "Effective High-Performance Computing & Data Analytics Summer School",
+      org: "CSCS",
+      date: "July 2026",
+      detail:
+        "GPU architectures, CUDA programming, profiling with NVIDIA Nsight Systems and Nsight Compute, memory management and GPU-accelerated communication libraries.",
     },
   ] satisfies Entry[],
 };

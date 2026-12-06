@@ -2,6 +2,8 @@
 MASTER_CV.tex
 *.tex
 *.pdf
+# the public, phone-free CV served at /cv.pdf
+!public/cv.pdf
 
 # dependencies
 node_modules/
