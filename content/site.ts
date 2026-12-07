@@ -29,7 +29,7 @@ export const site = {
   name: "Matteo Meciani",
   role: "MSc in Computational Science and Engineering, ETH Zürich",
   location: "Zürich",
-  cv: "cv.pdf",
+  cv: "Matteo_Meciani_CV.pdf",
   bio: "I work on scientific machine learning and high-performance computing. Most of my projects are about making models and numerical code run efficiently on real hardware, from neural operators for fluid simulation to hand-tuned C++ and CUDA kernels.",
   links: [
     { label: "mmeciani@ethz.ch", href: "mailto:mmeciani@ethz.ch" },

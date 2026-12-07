@@ -81,7 +81,7 @@ function EntryRow({ entry }: { entry: Entry }) {
 }
 
 export default function Home() {
-  // The CV link appears only once public/cv.pdf exists at build time.
+  // The CV link appears only once public/<site.cv> exists at build time.
   const hasCv = existsSync(join(process.cwd(), "public", site.cv));
 
   return (
