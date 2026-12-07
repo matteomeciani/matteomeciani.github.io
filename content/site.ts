@@ -8,6 +8,8 @@ export type Metric = { value: string; label: string };
 export type ProjectImage = { src: string; alt: string; caption?: string; credit?: Link };
 
 export type Project = {
+  // URL fragment for linking to the project, e.g. /#sciml.
+  id: string;
   title: string;
   date: string;
   status?: "Ongoing";
@@ -43,10 +45,11 @@ export const site = {
 
   projects: [
     {
+      id: "ternary",
       title: "Fast Sparse Ternary Matrix Multiplication",
       date: "Fall 2026",
       status: "Ongoing",
-      summary: "C++ and CUDA kernels that turn {−1, 0, +1} weights in compressed neural networks into additions and subtractions.",
+      summary: "C++ and CUDA kernels that turn ternary neural network weights into additions and subtractions.",
       stack: ["C++", "CUDA"],
       description: [
         "Developing **sparse ternary matrix multiplication** kernels for compressed neural networks. With weights restricted to **{−1, 0, +1}**, multiplications become additions and subtractions.",
@@ -62,10 +65,11 @@ export const site = {
       ],
     },
     {
+      id: "sciml",
       title: "Scientific Machine Learning Research",
       date: "Fall 2026",
       status: "Ongoing",
-      summary: "Semester research on pretraining and transfer learning for neural operators that simulate fluid flows.",
+      summary: "Pretraining and transfer learning for neural operators that simulate fluid flows.",
       context: "Prof. Mishra's lab, ETH Zürich. Supervised by Bogdan Raonić.",
       stack: ["PyTorch", "LoRA", "Slurm", "ETH Euler cluster"],
       description: [
@@ -82,9 +86,10 @@ export const site = {
       ],
     },
     {
+      id: "apertus",
       title: "Apertus-8B LoRA Fine-Tuning",
       date: "Fall 2025",
-      summary: "LoRA fine-tuning of the Swiss AI Apertus-8B model for medical exam questions, on 12 GH200 GPUs at CSCS.",
+      summary: "LoRA fine-tuning of Apertus-8B for medical exam questions on 12 GH200 GPUs at CSCS.",
       context: "Large-Scale AI Engineering, ETH Zürich.",
       stack: ["PyTorch", "Hugging Face", "LoRA", "Slurm", "CSCS Alps"],
       description: [
@@ -109,9 +114,10 @@ export const site = {
       ],
     },
     {
+      id: "ahe",
       title: "Fast Adaptive Histogram Equalization",
       date: "June 2026",
-      summary: "Code-generated AVX2 kernels for exact adaptive histogram equalization of grayscale images.",
+      summary: "Code-generated AVX2 kernels for exact adaptive histogram equalization.",
       context: "Advanced Systems Lab, ETH Zürich.",
       stack: ["C", "AVX2", "Python code generation"],
       description: [
@@ -135,9 +141,10 @@ export const site = {
       ],
     },
     {
+      id: "cnn",
       title: "C++ CNN Inference Optimization",
       date: "Summer 2026",
-      summary: "Nine C++ implementations of CNN inference on a single Arm core, down to 0.33 ms per image.",
+      summary: "Nine C++ versions of CNN inference on one Arm core, down to 0.33 ms per image.",
       context: "High Performance Computing for Weather and Climate, ETH Zürich.",
       stack: ["C++", "ARM NEON", "PyTorch"],
       description: [

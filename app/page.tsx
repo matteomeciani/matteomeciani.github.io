@@ -10,8 +10,8 @@ type ImageMeta = { width: number; height: number; widths: number[] };
 // Written by scripts/images.mjs, which runs before dev and build.
 const images: Record<string, ImageMeta> = manifest;
 
-const SIZES = "(min-width: 820px) 756px, calc(100vw - 2.5rem)";
-const SIZES_PAIR = "(min-width: 820px) 370px, (min-width: 640px) 45vw, calc(100vw - 2.5rem)";
+const SIZES = "(min-width: 840px) 794px, calc(100vw - 2.5rem)";
+const SIZES_PAIR = "(min-width: 840px) 389px, (min-width: 640px) 45vw, calc(100vw - 2.5rem)";
 
 function External({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -65,6 +65,7 @@ function ProjectRow({ project }: { project: Project }) {
   return (
     <li className="row">
       <Expandable
+        id={project.id}
         className="project"
         summary={
           <>
@@ -136,12 +137,28 @@ function EntryRow({ entry }: { entry: Entry }) {
   );
 }
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: `${site.url}/`,
+  description: site.bio,
+  email: site.links.find((l) => l.href.startsWith("mailto:"))?.href,
+  affiliation: { "@type": "CollegeOrUniversity", name: "ETH Zürich" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Politecnico di Milano" },
+  sameAs: site.links.filter((l) => l.href.startsWith("https://")).map((l) => l.href),
+};
+
 export default function Home() {
   // The CV link appears only once public/<site.cv> exists at build time.
   const hasCv = existsSync(join(process.cwd(), "public", site.cv));
 
   return (
     <div className="page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <header className="intro">
         <div className="name-row">
           <h1>{site.name}</h1>
