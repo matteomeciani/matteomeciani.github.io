@@ -276,6 +276,43 @@ h3 {
   margin-top: 0.75rem;
 }
 
+.details strong {
+  font-weight: 600;
+}
+
+.figures {
+  display: grid;
+  gap: 1rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.figure {
+  margin: 0;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  background: var(--rule);
+}
+
+:root[data-theme="dark"] .figure img {
+  filter: brightness(0.88);
+}
+
+.figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.figure figcaption a {
+  color: inherit;
+}
+
 .metrics-block {
   margin: 1.25rem 0;
   padding: 1rem 0;
@@ -377,5 +414,9 @@ h3 {
 
   .metrics {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .figures:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

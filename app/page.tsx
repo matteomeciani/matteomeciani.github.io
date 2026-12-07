@@ -2,13 +2,62 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Expandable } from "@/components/Expandable";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { site, type Entry, type Project } from "@/content/site";
+import manifest from "@/content/images.json";
+import { site, type Entry, type Project, type ProjectImage } from "@/content/site";
+
+type ImageMeta = { width: number; height: number; widths: number[] };
+
+// Written by scripts/images.mjs, which runs before dev and build.
+const images: Record<string, ImageMeta> = manifest;
+
+const SIZES = "(min-width: 820px) 756px, calc(100vw - 2.5rem)";
+const SIZES_PAIR = "(min-width: 820px) 370px, (min-width: 640px) 45vw, calc(100vw - 2.5rem)";
 
 function External({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
       {children}
     </a>
+  );
+}
+
+// Renders **text** as <strong>.
+function rich(text: string) {
+  return text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+}
+
+function Figure({ image, sizes }: { image: ProjectImage; sizes: string }) {
+  const meta = images[image.src];
+  const base = image.src.replace(/\.[^.]+$/, "");
+  const srcSet = (ext: string) => meta.widths.map((w) => `/images/${base}-${w}.${ext} ${w}w`).join(", ");
+
+  return (
+    <figure className="figure">
+      <picture>
+        <source type="image/avif" srcSet={srcSet("avif")} sizes={sizes} />
+        <img
+          src={`/images/${base}-${meta.widths.at(-1)}.webp`}
+          srcSet={srcSet("webp")}
+          sizes={sizes}
+          width={meta.width}
+          height={meta.height}
+          alt={image.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      {(image.caption || image.credit) && (
+        <figcaption>
+          {image.caption}
+          {image.caption && image.credit && " "}
+          {image.credit && (
+            <>
+              Image: <External href={image.credit.href}>{image.credit.label}</External>
+            </>
+          )}
+        </figcaption>
+      )}
+    </figure>
   );
 }
 
@@ -34,9 +83,16 @@ function ProjectRow({ project }: { project: Project }) {
         }
       >
         <div className="details">
+          {project.images && (
+            <div className="figures">
+              {project.images.map((image, _, all) => (
+                <Figure key={image.src} image={image} sizes={all.length > 1 ? SIZES_PAIR : SIZES} />
+              ))}
+            </div>
+          )}
           {project.context && <p className="context">{project.context}</p>}
           {project.description.map((p) => (
-            <p key={p}>{p}</p>
+            <p key={p}>{rich(p)}</p>
           ))}
           {project.metrics && (
             <div className="metrics-block">
