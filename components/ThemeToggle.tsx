@@ -21,8 +21,15 @@ export function ThemeToggle() {
   function toggle() {
     const next = !dark;
     const root = document.documentElement;
-    if (next) root.dataset.theme = "dark";
-    else delete root.dataset.theme;
+    const apply = () => {
+      if (next) root.dataset.theme = "dark";
+      else delete root.dataset.theme;
+    };
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
     try {
       localStorage.setItem(THEME_KEY, next ? "dark" : "light");
     } catch {}
