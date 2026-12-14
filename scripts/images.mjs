@@ -1,6 +1,6 @@
 // Encodes every original in images/ to AVIF and WebP at a few widths in public/images/,
-// and writes content/images.json with each image's size and generated widths.
-import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
+// copies SVGs there unchanged, and writes content/images.json with each image's size and generated widths.
+import { copyFile, mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import { join, parse } from "node:path";
 import sharp from "sharp";
 
@@ -22,7 +22,7 @@ async function mtime(path) {
 }
 
 await mkdir(OUT, { recursive: true });
-const files = (await readdir(SRC)).filter((f) => /\.(jpe?g|png|webp|tiff?)$/i.test(f)).sort();
+const files = (await readdir(SRC)).filter((f) => /\.(jpe?g|png|webp|tiff?|svg)$/i.test(f)).sort();
 const manifest = {};
 
 for (const file of files) {
@@ -30,6 +30,11 @@ for (const file of files) {
   const { name } = parse(file);
   const meta = await sharp(src).metadata();
   const [width, height] = (meta.orientation ?? 1) >= 5 ? [meta.height, meta.width] : [meta.width, meta.height];
+  if (file.endsWith(".svg")) {
+    await copyFile(src, join(OUT, file));
+    manifest[file] = { width, height, widths: [] };
+    continue;
+  }
   const widths = [...new Set(WIDTHS.map((w) => Math.min(w, width)))];
   const srcTime = await mtime(src);
 

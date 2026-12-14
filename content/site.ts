@@ -57,10 +57,9 @@ export const site = {
       ],
       images: [
         {
-          src: "ternary-gpu-die.jpg",
-          alt: "Close-up die shot of an NVIDIA GPU, showing a grid of streaming multiprocessors in blue and green.",
-          caption: "Die shot of an NVIDIA Turing GPU (TU104).",
-          credit: { label: "Fritzchens Fritz, CC0", href: "https://commons.wikimedia.org/wiki/File:Nvidia@12nm@Turing@TU104@GeForce_RTX_2080@S_TAIWAN_1841A1_PKYN44.000_TU104-400-A1_DSC06467-DSC06530_-_ZS-retouched_(50914104593).jpg" },
+          src: "spr-tree.svg",
+          alt: "A 7 by 3 block of ternary weights. The zero row is dropped and identical rows are grouped, then the five remaining patterns are merged over three tree levels, each yielding one output.",
+          caption: "CPU reduction tree on one block of weights: identical rows are grouped, then merged level by level, one output per level.",
         },
       ],
     },

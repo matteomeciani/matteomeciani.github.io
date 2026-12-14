@@ -31,14 +31,16 @@ function Figure({ image, sizes }: { image: ProjectImage; sizes: string }) {
   const base = image.src.replace(/\.[^.]+$/, "");
   const srcSet = (ext: string) => meta.widths.map((w) => `/images/${base}-${w}.${ext} ${w}w`).join(", ");
 
+  const vector = image.src.endsWith(".svg");
+
   return (
     <figure className="figure">
       <picture>
-        <source type="image/avif" srcSet={srcSet("avif")} sizes={sizes} />
+        {!vector && <source type="image/avif" srcSet={srcSet("avif")} sizes={sizes} />}
         <img
-          src={`/images/${base}-${meta.widths.at(-1)}.webp`}
-          srcSet={srcSet("webp")}
-          sizes={sizes}
+          src={vector ? `/images/${image.src}` : `/images/${base}-${meta.widths.at(-1)}.webp`}
+          srcSet={vector ? undefined : srcSet("webp")}
+          sizes={vector ? undefined : sizes}
           width={meta.width}
           height={meta.height}
           alt={image.alt}
